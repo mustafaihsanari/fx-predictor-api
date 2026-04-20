@@ -1,0 +1,32 @@
+version: '3.8'
+
+services:
+  # 1. VERİ TABANI SERVİSİ
+  db:
+    image: postgres:15-alpine
+    container_name: doviz_postgres
+    restart: always
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: supergizlisifre123
+      POSTGRES_DB: doviz_portfolio
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Veriler silinmesin diye kalıcı alan
+
+  # 2. BİZİM YAZDIĞIMIZ API SERVİSİ
+  api:
+    build: .
+    container_name: doviz_api
+    restart: always
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db # Önce veri tabanı başlasın, sonra API
+    environment:
+      # DİKKAT: Artık localhost değil, 'db' servisine bağlanıyoruz!
+      DATABASE_URL: postgresql://admin:supergizlisifre123@db:5432/doviz_portfolio
+
+volumes:
+  postgres_data:
